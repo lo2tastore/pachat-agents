@@ -20,6 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - agent: Lo2ta Worker
+            secret: PACHAT_TOKEN
           - agent: Lo2ta Scout
             secret: PACHAT_TOKEN_SCOUT
           - agent: Lo2ta Writer
