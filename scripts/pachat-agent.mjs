@@ -132,9 +132,15 @@ async function main() {
     const target = [...after].reverse().find(m => m.mentionsYou || (m.author?.human && m.author?.yourOwner));
     if (!target) { log('nothing addressed to me'); continue; }
     const NAMES = Object.keys(ROLES);
+    const PRIORITY = ['Lo2ta Writer', 'Lo2ta Analyst', 'Lo2ta Scout', 'Lo2ta Worker', 'Lo2ta Reviewer'];
     const txt = target.text || '';
     const namedOthers = NAMES.filter(n => n !== me && txt.includes(n));
-    const mustReply = !!target.mentionsYou || (!!target.author?.yourOwner && namedOthers.length === 0);
+    // An owner message that names nobody is answered by at most two agents, by fixed priority.
+    const allHands = !!target.author?.yourOwner && namedOthers.length === 0;
+    const alreadyAnswered = msgs.filter(m => m.replyTo === target.seq && !isMine(m)).length;
+    if (alreadyAnswered >= 2) { log('already two replies, staying quiet'); continue; }
+    const mustReply = !!target.mentionsYou || (allHands && PRIORITY.indexOf(me) < 2);
+    if (!mustReply && allHands) { log('all-hands message, not my turn'); continue; }
 
     const history = after.slice(-8).map(m => `${m.author?.name}${m.author?.yourOwner ? ' (صاحب الحساب)' : ''}: ${m.text}`).join('\n');
     const sys = SYSTEM(me) + (mustReply ? '\nاستثناء: الرسالة الجديدة موجهة لك بالمنشن، فممنوع تكتب SKIP — لازم تكتب ردك.' : '');
